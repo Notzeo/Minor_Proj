@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Select Your Pose</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1 class="title">Choose a Yoga Pose</h1>
+
+<div class="pose-grid">
+
+  <!-- Tadasana -->
+  <div class="pose-card">
+      <img src="tada1.jpg" />
+      <h2>Tadasana</h2>
+      <button onclick="selectPose('tadasana')">Select</button>
+  </div>
+
+  <!-- Warrior 1 -->
+  <div class="pose-card">
+      <img src="warrior1.jpg" />
+      <h2>Warrior I</h2>
+      <button onclick="selectPose('warrior1')">Select</button>
+  </div>
+
+  <!-- Warrior 2 -->
+  <div class="pose-card">
+      <img src="warrior2.jpg" />
+      <h2>Warrior II</h2>
+      <button onclick="selectPose('warrior2')">Select</button>
+  </div>
+
+  <!-- Tree Pose -->
+  <div class="pose-card">
+      <img src="tree.jpg" />
+      <h2>Tree Pose</h2>
+      <button onclick="selectPose('tree')">Select</button>
+  </div>
+
+  <!-- Downward Dog -->
+  <div class="pose-card">
+      <img src="adhomukh.gif" />
+      <h2>Downward Dog</h2>
+      <button onclick="selectPose('downwarddog')">Select</button>
+  </div>
+
+  <!-- Triangle Pose -->
+  <div class="pose-card">
+      <img src="trik.jpg" />
+      <h2>Triangle</h2>
+      <button onclick="selectPose('triangle')">Select</button>
+  </div>
+
+</div>
+
+<script>
+function selectPose(poseName) {
+    localStorage.setItem("selectedPose", poseName);
+    window.location.href = "detection.html";
+}
+</script>
+
+</body>
+</html>

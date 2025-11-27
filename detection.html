@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Yoga Pose Detection</title>
+  <style>
+    body {
+      margin:0; font-family:Poppins,sans-serif; background:#e9f7f3;
+      display:flex; flex-direction:column; align-items:center; padding:20px;
+    }
+    canvas { border-radius:15px; }
+    #accuracyBox { margin-top:15px; font-size:24px; color:#1a3c34; font-weight:600; }
+  </style>
+</head>
+<body>
+  <h1>Yoga Pose Detection</h1>
+  <h3 id="poseName"></h3>
+  <video id="video" autoplay playsinline style="display:none"></video>
+  <canvas id="canvas" width="480" height="360"></canvas>
+  <div id="accuracyBox">Accuracy: --%</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.10.0"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/pose-detection"></script>
+
+  <script>
+    const selectedPose = localStorage.getItem("selectedPose");
+    document.getElementById("poseName").innerText = selectedPose ? selectedPose.toUpperCase() : "Pose";
+
+    let detector, referencePose;
+    const video = document.getElementById("video");
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+
+    // Normalize keypoints to 0–1 based on video size
+    function normalizeKeypoints(keypoints, width, height){
+      return keypoints.map(k => ({
+        name: k.name,
+        x: k.x / width,
+        y: k.y / height,
+        score: k.score
+      }));
+    }
+
+    // Weighted accuracy function
+    function computeWeightedAccuracy(userKeypoints, refKeypoints){
+      let total = 0, count = 0;
+      for(let i=0;i<userKeypoints.length;i++){
+        const u = userKeypoints[i];
+        const r = refKeypoints[i];
+        if(u.score < 0.3) continue; // skip low-confidence points
+        const dist = Math.sqrt((u.x - r.x)**2 + (u.y - r.y)**2);
+        const acc = Math.max(0, 100 - dist*200); // scale distance to accuracy
+        total += acc;
+        count++;
+      }
+      if(count === 0) return 0;
+      return Math.round(total / count);
+    }
+
+    // Draw skeleton with lines and colored joints
+    function drawSkeleton(keypoints){
+      const connections = [
+        ["left_shoulder","right_shoulder"],["left_shoulder","left_elbow"],
+        ["left_elbow","left_wrist"],["right_shoulder","right_elbow"],
+        ["right_elbow","right_wrist"],["left_shoulder","left_hip"],
+        ["right_shoulder","right_hip"],["left_hip","right_hip"],
+        ["left_hip","left_knee"],["left_knee","left_ankle"],
+        ["right_hip","right_knee"],["right_knee","right_ankle"]
+      ];
+
+      // Draw lines
+      connections.forEach(([p1,p2])=>{
+        const kp1 = keypoints.find(k=>k.name===p1);
+        const kp2 = keypoints.find(k=>k.name===p2);
+        if(kp1 && kp2 && kp1.score>0.1 && kp2.score>0.1){
+          ctx.beginPath();
+          ctx.moveTo(kp1.x*canvas.width, kp1.y*canvas.height);
+          ctx.lineTo(kp2.x*canvas.width, kp2.y*canvas.height);
+          ctx.strokeStyle="lime";
+          ctx.lineWidth=2;
+          ctx.stroke();
+        }
+      });
+
+      // Draw joints
+      keypoints.forEach(kp=>{
+        if(kp.score>0.1){
+          ctx.beginPath();
+          ctx.arc(kp.x*canvas.width, kp.y*canvas.height, 5, 0, 2*Math.PI);
+          if(kp.score>0.7) ctx.fillStyle="green";
+          else if(kp.score>0.4) ctx.fillStyle="yellow";
+          else ctx.fillStyle="red";
+          ctx.fill();
+        }
+      });
+    }
+
+    async function detectPose(){
+      const poses = await detector.estimatePoses(video);
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(video,0,0,canvas.width,canvas.height);
+
+      if(poses.length>0){
+        let keypoints = normalizeKeypoints(poses[0].keypoints, canvas.width, canvas.height);
+        let refNorm = normalizeKeypoints(referencePose, canvas.width, canvas.height);
+
+        drawSkeleton(keypoints);
+
+        let accuracy = computeWeightedAccuracy(keypoints, refNorm);
+        if(accuracy < 10){
+          document.getElementById("accuracyBox").innerText = "No person detected";
+        } else {
+          document.getElementById("accuracyBox").innerText = "Accuracy: "+accuracy+"%";
+        }
+      } else {
+        document.getElementById("accuracyBox").innerText = "No person detected";
+      }
+
+      requestAnimationFrame(detectPose);
+    }
+
+    async function init(){
+      detector = await poseDetection.createDetector(
+        poseDetection.SupportedModels.MoveNet,
+        { modelType: poseDetection.movenet.modelType.SINGLEPOSE_LIGHTNING }
+      );
+
+      const res = await fetch("poseDataset.json");
+      const data = await res.json();
+      referencePose = data.poses[selectedPose];
+
+      const stream = await navigator.mediaDevices.getUserMedia({video:{width:480,height:360}});
+      video.srcObject = stream;
+      await new Promise(resolve => video.onloadedmetadata = resolve);
+
+      detectPose();
+    }
+
+    init();
+  </script>
+</body>
+</html>

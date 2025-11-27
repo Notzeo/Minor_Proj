@@ -1,0 +1,19 @@
+[
+  {"name":"nose","x":240,"y":100,"score":1},
+  {"name":"left_eye","x":225,"y":95,"score":1},
+  {"name":"right_eye","x":255,"y":95,"score":1},
+  {"name":"left_ear","x":210,"y":110,"score":1},
+  {"name":"right_ear","x":270,"y":110,"score":1},
+  {"name":"left_shoulder","x":200,"y":160,"score":1},
+  {"name":"right_shoulder","x":300,"y":200,"score":1},
+  {"name":"left_elbow","x":170,"y":200,"score":1},
+  {"name":"right_elbow","x":330,"y":260,"score":1},
+  {"name":"left_wrist","x":150,"y":240,"score":1},
+  {"name":"right_wrist","x":350,"y":300,"score":1},
+  {"name":"left_hip","x":220,"y":260,"score":1},
+  {"name":"right_hip","x":280,"y":260,"score":1},
+  {"name":"left_knee","x":200,"y":330,"score":1},
+  {"name":"right_knee","x":300,"y":330,"score":1},
+  {"name":"left_ankle","x":200,"y":360,"score":1},
+  {"name":"right_ankle","x":300,"y":360,"score":1}
+]
